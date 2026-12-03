@@ -1,0 +1,22 @@
+<?php if ($p) include APP . '/views/partials/project_header.php'; ?>
+<div class="ph"><div><h1><?= h($m['title']) ?> <?= badge('meeting_status', $m['status']) ?></h1><div class="sub"><?= st('meeting_type', $m['meeting_type']) ?> · <?= fmt_dt($m['meeting_date']) ?> · <?= h($m['location']) ?></div></div>
+<div class="ph-actions"><?php if ($canM): ?><a class="btn" href="<?= url('meetings/form', ['id' => $m['id']]) ?>"><?= icon('edit') ?><?= _t('تعديل / المحضر', 'Edit / minutes') ?></a><?php endif; ?><a class="btn" href="#" data-print><?= icon('print') ?></a></div></div>
+<div class="grid g21"><div>
+  <div class="card"><div class="card-b"><dl class="dl"><dt><?= _t('جدول الأعمال', 'Agenda') ?></dt><dd><?= h($m['agenda'] ?: '—') ?></dd><dt><?= _t('المحضر', 'Minutes') ?></dt><dd><?= h($m['minutes'] ?: '—') ?></dd></dl></div></div>
+  <div class="card"><div class="card-h"><h3><?= _t('القرارات والتوصيات والتكليفات', 'Decisions, recommendations & actions') ?></h3></div><div class="card-b p0 tbl-wrap"><table class="tbl">
+    <thead><tr><th><?= _t('النوع', 'Type') ?></th><th><?= _t('البيان', 'Description') ?></th><th><?= _t('المسؤول', 'Owner') ?></th><th><?= _t('الموعد', 'Due') ?></th><th><?= _t('الحالة', 'Status') ?></th><th><?= _t('المهمة', 'Task') ?></th></tr></thead>
+    <?php foreach ($actions as $a): ?><tr><td><?= badge('action_type', $a['action_type']) ?></td><td><?= nl2br(h($a['description'])) ?></td><td><small><?= h(user_name((int) $a['owner_id'])) ?></small></td><td><?= fmt_date($a['due_date']) ?></td>
+    <td><?php if ($canM): ?><form method="post" action="<?= url('meetings/action', ['id' => $m['id']]) ?>" class="inline"><?= csrf_field() ?><input type="hidden" name="status_id" value="<?= $a['id'] ?>"><select name="status" class="autosubmit" style="padding:3px"><?= select_options(enum_options('action_status'), $a['status'], false) ?></select></form><?php else: ?><?= badge('action_status', $a['status']) ?><?php endif; ?></td>
+    <td><?php if ($a['task_id']): $t = DB::row('SELECT id, status, progress FROM tasks WHERE id = ?', [$a['task_id']]); ?><?php if ($t): ?><a href="<?= url('tasks/view', ['id' => $t['id']]) ?>"><?= badge('task_status', $t['status']) ?> <?= fmt_pct($t['progress']) ?></a><?php endif; ?>
+    <?php elseif ($canM && $a['action_type'] !== 'decision'): ?><form method="post" action="<?= url('meetings/to_task', ['id' => $m['id'], 'action_id' => $a['id']]) ?>" class="inline"><?= csrf_field() ?><?php if (!$m['project_id']): ?><select name="project_id" style="padding:3px;max-width:150px" required><?php $o = []; foreach (DB::all("SELECT id, name_ar FROM projects WHERE status NOT IN ('closed','cancelled') AND " . Perm::projectFilter('projects', 'plan.edit') . ' ORDER BY code') as $x) $o[$x['id']] = $x['name_ar']; echo select_options($o, null); ?></select><?php endif; ?><button class="btn sm"><?= _t('تحويل لمهمة', 'To task') ?></button></form><?php endif; ?></td></tr><?php endforeach; ?>
+    <?php if (!$actions): ?><tr><td colspan="6" class="empty">—</td></tr><?php endif; ?></table></div>
+    <?php if ($canM): ?><div class="card-b" style="border-top:1px solid var(--line)"><form method="post" action="<?= url('meetings/action', ['id' => $m['id']]) ?>" class="filters" style="margin:0"><?= csrf_field() ?>
+      <div class="fg"><label><?= _t('النوع', 'Type') ?></label><select name="action_type"><?= select_options(enum_options('action_type'), 'action', false) ?></select></div>
+      <div class="fg" style="flex:1;min-width:240px"><label><?= _t('البيان', 'Description') ?></label><input type="text" name="description" required></div>
+      <div class="fg"><label><?= _t('المسؤول', 'Owner') ?></label><select name="owner_id"><?= select_options(users_options(), null) ?></select></div>
+      <div class="fg"><label><?= _t('الموعد', 'Due') ?></label><input type="date" name="due_date"></div>
+      <div class="fg"><label>&nbsp;</label><button class="btn primary"><?= icon('plus') ?></button></div></form></div><?php endif; ?>
+  </div>
+</div><div>
+  <div class="card"><div class="card-h"><h3><?= _t('الحضور', 'Attendance') ?></h3></div><div class="card-b p0"><table class="tbl compact"><?php foreach ($att as $a): ?><tr><td><?= h(user_name((int) $a['user_id'])) ?></td><td><?= $a['attended'] ? '<span class="ok">✓ ' . _t('حضر', 'Attended') . '</span>' : '<span class="muted">' . _t('مدعو', 'Invited') . '</span>' ?></td></tr><?php endforeach; ?><?php if (!$att): ?><tr><td class="empty">—</td></tr><?php endif; ?></table></div></div>
+</div></div>

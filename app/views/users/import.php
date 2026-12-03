@@ -1,0 +1,4 @@
+<div class="ph"><h1><?= _t('استيراد الموظفين بصورة جماعية', 'Bulk import employees') ?></h1></div>
+<div class="card"><div class="card-b"><p><?= _t('ملف CSV (UTF-8) بالأعمدة:', 'CSV (UTF-8) with columns:') ?> <code>username, full_name_ar, full_name_en, email, employee_no, job_title, unit_code, manager_username, password</code></p>
+<p class="muted"><?= _t('يتم تحديث المستخدم إن وُجد، وإلزام المستخدمين الجدد بتغيير كلمة المرور عند أول دخول. يمكن أيضًا المزامنة آليًا مع نظام الموارد البشرية عبر API.', 'Existing users are updated; new users must change password on first login. HR sync is also available via API.') ?></p>
+<form method="post" enctype="multipart/form-data"><?= csrf_field() ?><div class="fg mb"><input type="file" name="file" accept=".csv" required></div><button class="btn primary"><?= _t('استيراد', 'Import') ?></button></form></div></div>

@@ -1,0 +1,12 @@
+<div class="ph"><h1><?= $r['id'] ? h(ln($r)) : _t('دور جديد', 'New role') ?></h1></div>
+<form method="post" action="<?= url('roles/save') ?>"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
+<div class="card"><div class="card-b"><div class="form-grid">
+  <div class="fg"><label><?= _t('الاسم بالعربية', 'Name (AR)') ?> <span class="req">*</span></label><input type="text" name="name_ar" value="<?= h($r['name_ar'] ?? '') ?>" required></div>
+  <div class="fg"><label><?= _t('الاسم بالإنجليزية', 'Name (EN)') ?></label><input type="text" name="name_en" value="<?= h($r['name_en'] ?? '') ?>"></div>
+  <div class="fg"><label><?= _t('الرمز', 'Code') ?></label><input type="text" name="code" value="<?= h($r['code']) ?>" dir="ltr" <?= $r['is_system'] ? 'readonly' : '' ?>></div>
+  <div class="fg"><label><?= _t('المستوى', 'Level') ?></label><select name="scope_level"><?= select_options(enum_options('scope_level'), $r['scope_level'], false) ?></select><div class="help"><?= _t('أدوار مستوى المشروع تظهر في شاشة فريق المشروع؛ الأدوار التنظيمية تُسند من شاشة المستخدم مع نطاق.', 'Project roles appear on project team screens; org roles are granted from the user screen with a scope.') ?></div></div>
+  <div class="fg full"><label><?= _t('الوصف', 'Description') ?></label><textarea name="description"><?= h($r['description'] ?? '') ?></textarea></div>
+</div></div></div>
+<div class="card"><div class="card-h"><h3><?= _t('الصلاحيات (اطلاع / إضافة / تعديل / اعتماد / تقارير)', 'Permissions (view / add / edit / approve / report)') ?></h3><?php if (($r['code'] ?? '') === 'sysadmin'): ?><span class="badge b-red"><?= _t('مدير النظام يملك جميع الصلاحيات', 'Sysadmin has all permissions') ?></span><?php endif; ?></div><div class="card-b"><div class="grid g3">
+<?php foreach (Perm::catalog() as [$g, $list]): ?><div><b><?= h($g) ?></b><?php foreach ($list as $code => $l): ?><div><label class="chk"><input type="checkbox" name="perms[]" value="<?= h($code) ?>" <?= in_array($code, $perms, true) || ($r['code'] ?? '') === 'sysadmin' ? 'checked' : '' ?> <?= ($r['code'] ?? '') === 'sysadmin' ? 'disabled' : '' ?>> <?= h($l) ?></label></div><?php endforeach; ?></div><?php endforeach; ?>
+</div><div class="form-actions"><button class="btn primary"><?= _t('حفظ', 'Save') ?></button><a class="btn" href="<?= url('roles/index') ?>"><?= _t('إلغاء', 'Cancel') ?></a></div></div></div></form>

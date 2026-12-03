@@ -1,0 +1,3 @@
+<!doctype html><html lang="<?= lang() ?>" dir="<?= is_rtl() ? 'rtl' : 'ltr' ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= h($title ?? '') ?></title>
+<link rel="stylesheet" href="assets/css/app.css?v=<?= PGMS_VERSION ?>"><style>:root{--brand:<?= h(setting('color_primary', '#0b5c4b')) ?>;--brand-2:<?= h(setting('color_secondary', '#c59d5f')) ?>}body{background:#fff}.report-doc{border:0;max-width:1100px}.toolbar{text-align:center;padding:12px}@page{size:A4;margin:14mm}</style></head>
+<body><div class="toolbar no-print"><button class="btn primary" onclick="window.print()"><?= _t('طباعة / حفظ PDF', 'Print / Save PDF') ?></button></div><?= $content ?></body></html>

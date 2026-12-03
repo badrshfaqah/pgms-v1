@@ -1,0 +1,1 @@
+<div class="card"><div class="card-b empty"><?= icon('shield') ?><h2><?= _t('غير مصرح لك بالوصول', 'Access denied') ?></h2><p><?= _t('لا تملك الصلاحية اللازمة لتنفيذ هذا الإجراء. تواصل مع مدير النظام أو مكتب إدارة المشاريع.', 'You do not have permission for this action.') ?></p><a class="btn" href="<?= url('my/index') ?>"><?= _t('العودة', 'Back') ?></a></div></div>

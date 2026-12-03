@@ -1,0 +1,12 @@
+<?php if ($p) { $tab = 'reports'; include APP . '/views/partials/project_header.php'; } ?>
+<div class="ph"><div><h1><?= _t('التقارير الدورية والتنفيذية', 'Periodic & executive reports') ?></h1><div class="sub"><?= _t('كل تقرير يُحفظ كما كان وقت إصداره (بيانات مجمدة) ولا يتغير بتحديث المشاريع لاحقًا.', 'Every report is stored frozen as issued.') ?></div></div>
+<div class="ph-actions"><?php if (can('reports.generate', $p ? (int) $p['id'] : null)): ?><a class="btn primary" href="<?= url('reports/create', $p ? ['project_id' => $p['id']] : []) ?>"><?= icon('plus') ?><?= _t('إصدار تقرير', 'Issue report') ?></a><?php endif; ?></div></div>
+<?php if (!$p): ?><form class="filters" method="get"><input type="hidden" name="r" value="reports/index">
+  <div class="fg"><label><?= _t('النوع', 'Type') ?></label><select name="type" class="autosubmit"><?= select_options(enum_options('report_type'), req('type'), true, _t('الكل', 'All')) ?></select></div>
+  <div class="fg"><label><?= _t('الدورية', 'Period') ?></label><select name="period_type" class="autosubmit"><?= select_options(enum_options('period_type'), req('period_type'), true, _t('الكل', 'All')) ?></select></div></form><?php endif; ?>
+<div class="card"><div class="card-b p0 tbl-wrap"><table class="tbl">
+<thead><tr><th>#</th><th><?= _t('التقرير', 'Report') ?></th><th><?= _t('النوع', 'Type') ?></th><th><?= _t('الفترة', 'Period') ?></th><th><?= _t('أصدره', 'Issued by') ?></th><th><?= _t('تاريخ الإصدار', 'Issued') ?></th><th><?= _t('الحالة', 'Status') ?></th><th></th></tr></thead><tbody>
+<?php foreach ($rows as $r): ?><tr><td><small><?= (int) $r['id'] ?></small></td><td><a href="<?= url('reports/view', ['id' => $r['id']]) ?>"><b><?= h($r['title']) ?></b></a><?= $r['is_demo'] ? ' <span class="badge b-amber">' . _t('افتراضي', 'Demo') . '</span>' : '' ?></td><td><span class="tag"><?= st('report_type', $r['report_type']) ?></span></td><td><small><?= st('period_type', (string) $r['period_type']) ?><br><?= fmt_date($r['period_start']) ?> → <?= fmt_date($r['period_end']) ?></small></td><td><small><?= h(user_name((int) $r['generated_by'])) ?></small></td><td><small><?= fmt_dt($r['generated_at']) ?></small></td><td><?= badge('report_status', $r['status']) ?></td>
+<td class="actions"><a class="btn sm" href="<?= url('reports/print', ['id' => $r['id']]) ?>" target="_blank"><?= icon('print') ?></a></td></tr><?php endforeach; ?>
+<?php if (!$rows): ?><tr><td colspan="8" class="empty"><?= _t('لا توجد تقارير', 'No reports') ?></td></tr><?php endif; ?>
+</tbody></table></div></div>
