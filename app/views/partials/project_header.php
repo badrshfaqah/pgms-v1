@@ -51,7 +51,7 @@ foreach ($phases as $i => $ph) if ((int) $ph['id'] === (int) $p['phase_id']) $cu
   <?php endif; ?>
 </div>
 <div class="tabs">
-  <?php foreach ($tabs as $k => $t): if (isset($t[2]) && !can($t[2], (int) $p['id'])) continue; ?>
-    <a href="<?= $t[1] ?>" class="<?= $k === $tab ? 'on' : '' ?>"><?= h($t[0]) ?></a>
+  <?php foreach ($tabs as $tabKey => $tabDef): if (isset($tabDef[2]) && !can($tabDef[2], (int) $p['id'])) continue; ?>
+    <a href="<?= $tabDef[1] ?>" class="<?= $tabKey === $tab ? 'on' : '' ?>"><?= h($tabDef[0]) ?></a>
   <?php endforeach; ?>
 </div>
